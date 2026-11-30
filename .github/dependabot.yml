@@ -14,7 +14,8 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Majors that need a deliberate migration (the pinned stack).
+      # Majors that need a deliberate migration. Vite is not ignored: its
+      # security fixes only ship in majors newer than 5.
       - dependency-name: "@tiptap/*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "y-websocket"
@@ -24,8 +25,6 @@ updates:
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/react*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "vite"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
