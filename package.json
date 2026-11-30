@@ -12,6 +12,7 @@
     "dev:web": "pnpm --filter @collab/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "smoke": "pnpm --filter @collab/sync-server smoke"
+    "smoke": "pnpm --filter @collab/sync-server smoke",
+    "test": "pnpm -r --if-present test"
   }
 }
