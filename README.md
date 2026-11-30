@@ -79,6 +79,16 @@ ssh -L 5173:localhost:5173 -L 1234:localhost:1234 <your-server>
 | `pnpm smoke` | Two headless clients against a running sync server: concurrent edits converge, presence propagates |
 | `pnpm build` | Production build of the web client |
 
+## Secrets and configuration
+
+Configuration comes from environment variables. Copy `*.env.example` to `.env` and fill it in locally. `.env` files, keys and credential files are git-ignored, and three layers keep them out of the repo:
+
+1. **A pre-commit hook** ([scripts/check-secrets.sh](scripts/check-secrets.sh)) rejects env and key files, and anything that looks like an API key, private key or database URL with a password. `pnpm install` enables it.
+2. **CI** runs that check plus [gitleaks](https://github.com/gitleaks/gitleaks) over the full history on every push.
+3. **GitHub secret scanning with push protection** rejects pushes that contain known token formats.
+
+Run `pnpm secrets:check` to scan every tracked file by hand.
+
 ## Roadmap
 
 1. ✅ Monorepo, editor, Yjs sync through the custom server
