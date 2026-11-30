@@ -45,7 +45,7 @@ Fully closing this needs `openat2(RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS)` or `*a
 
 The terminal and AI agents run arbitrary code, so no path check can contain them. Production **must** run the service as:
 
-1. **A dedicated, unprivileged Linux user** (e.g. `collab`), no sudo, no login shell for humans, and no access to other users' homes, the web server's files, secrets, or `~/repos/portfolio`. Workspace folders are owned by (or group-writable for) that user. Then even a won race or a terminal command can only reach what that user can reach, which is the workspace folders.
+1. **A dedicated, unprivileged Linux user** (e.g. `collab`), no sudo, no login shell for humans, and no access to other users' homes, other sites hosted on the machine, the web server's files, or secrets. Workspace folders are owned by (or group-writable for) that user. Then even a won race or a terminal command can only reach what that user can reach, which is the workspace folders.
 2. **Terminals and agents sandboxed per workspace** (step 3 and later): each session is confined to its workspace folder, for example with bubblewrap, systemd-run with `ProtectSystem=strict`, `ReadWritePaths=<root>` and `PrivateTmp`, or a container. Otherwise any member can `cd ..` into every other workspace that the service user can read.
 
 This package does not create users or change system configuration. That is an explicit deploy step.
