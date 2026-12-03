@@ -20,7 +20,7 @@
     "@types/node": "^22.10.0",
     "@types/ws": "^8.5.13",
     "tsx": "^4.19.2",
-    "typescript": "^5.6.3",
+    "typescript": "^7.0.2",
     "y-websocket": "^2.1.0"
   }
 }
