@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
+    "dev": "mkdir -p .dev-workspaces && COLLAB_WORKSPACE_ROOTS=${COLLAB_WORKSPACE_ROOTS:-$PWD/.dev-workspaces} tsx watch src/index.ts",
+    "start": "mkdir -p .dev-workspaces && COLLAB_WORKSPACE_ROOTS=${COLLAB_WORKSPACE_ROOTS:-$PWD/.dev-workspaces} tsx src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@collab/shared": "workspace:*",
+    "@collab/sync-core": "workspace:*",
+    "@collab/workspace-core": "workspace:*",
     "lib0": "^0.2.98",
     "ws": "^8.18.0",
     "y-protocols": "^1.0.6",
@@ -21,6 +24,7 @@
     "@types/ws": "^8.5.13",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
+    "vitest": "^4.1.12",
     "y-websocket": "^2.1.0"
   }
 }

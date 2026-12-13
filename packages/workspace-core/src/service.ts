@@ -1,7 +1,7 @@
 import { rmdir } from "node:fs/promises";
 import type { WorkspaceConfig } from "./config.js";
 import { WorkspaceFs, type WorkspaceFsOptions } from "./fileops.js";
-import { type Action, type AuthDecision, type DenyReason, type Workspace, authorize } from "./membership.js";
+import { type Action, type AuthDecision, type DenyReason, type Member, type Workspace, authorize } from "./membership.js";
 import type { WorkspaceRepository } from "./repository.js";
 import { assertNoOverlap, createWorkspaceFolder, validateWorkspaceRoot } from "./roots.js";
 
@@ -75,6 +75,18 @@ export class WorkspaceService {
     const workspace = await this.repo.get(workspaceId);
     if (!workspace) return { allowed: false, reason: "NOT_A_MEMBER" };
     return authorize(userId, action, workspace, await this.repo.listMembers(workspaceId));
+  }
+
+  /** Workspaces `userId` belongs to, with their members. */
+  async listFor(userId: string): Promise<{ workspace: Workspace; members: Member[] }[]> {
+    const workspaces = await this.repo.listForUser(userId);
+    return Promise.all(workspaces.map(async (workspace) => ({ workspace, members: await this.repo.listMembers(workspace.id) })));
+  }
+
+  /** The workspace and its members, if `userId` may at least read it. */
+  async view(userId: string, workspaceId: string): Promise<{ workspace: Workspace; members: Member[] }> {
+    const workspace = await this.require(userId, workspaceId, "file.read");
+    return { workspace, members: await this.repo.listMembers(workspaceId) };
   }
 
   async rename(actorId: string, workspaceId: string, name: string): Promise<Workspace> {

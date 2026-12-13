@@ -29,4 +29,11 @@ service-account*.json
 .DS_Store
 
 # Local tool state
-.claude/settings.local.json
+.claude/
+
+# Dev workspaces created by the sync server
+.dev-workspaces/
+
+# Playwright output
+test-results/
+playwright-report/

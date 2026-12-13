@@ -142,3 +142,14 @@ describe("WorkspaceService", () => {
     await expect(fs.readFile("link-file-out")).rejects.toEqual(expect.objectContaining({ code: "OUTSIDE_ROOT" }));
   });
 });
+
+describe("WorkspaceService listing", () => {
+  it("lists only the user's workspaces and lets members view them", async () => {
+    const w = await service.createWorkspace("leo", { name: "Mine", folder: { kind: "existing", path: fx.root } });
+    await service.addMember("leo", w.id, "mia");
+    expect((await service.listFor("mia")).map((x) => x.workspace.id)).toEqual([w.id]);
+    expect(await service.listFor("stranger")).toEqual([]);
+    expect((await service.view("mia", w.id)).members.map((m) => m.userId)).toEqual(["leo", "mia"]);
+    await expect(service.view("stranger", w.id)).rejects.toEqual(denied("NOT_A_MEMBER"));
+  });
+});
