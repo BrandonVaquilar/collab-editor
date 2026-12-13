@@ -15,6 +15,10 @@
     "smoke": "pnpm --filter @collab/sync-server smoke",
     "test": "pnpm -r --if-present test",
     "prepare": "git config core.hooksPath .githooks || true",
-    "secrets:check": "bash scripts/check-secrets.sh --all"
+    "secrets:check": "bash scripts/check-secrets.sh --all",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
   }
 }
