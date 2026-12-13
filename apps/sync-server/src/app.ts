@@ -1,5 +1,5 @@
 import http from "node:http";
-import { RoomRegistry } from "@collab/sync-core";
+import { MemorySnapshotStore, RoomRegistry } from "@collab/sync-core";
 import { type WorkspaceRepository, WorkspaceService, type WorkspaceConfig } from "@collab/workspace-core";
 import type { Authenticator } from "./auth/authenticator.js";
 import type { ServerConfig } from "./config.js";
@@ -31,7 +31,10 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
  */
 export function createApp({ config, workspaceConfig, repo, auth }: AppDeps): App {
   const service = new WorkspaceService(repo, workspaceConfig);
-  const registry = new RoomRegistry(new FileDocStore(repo), { saveDelayMs: config.saveDelayMs });
+  const registry = new RoomRegistry(new FileDocStore(repo), {
+    saveDelayMs: config.saveDelayMs,
+    snapshots: new MemorySnapshotStore(),
+  });
   const api = apiRoutes({ service, auth, registry, devAuth: config.devAuth });
   const dev: Router | null = config.devAuth ? devRoutes() : null;
   const upgrade = createUpgradeHandler({

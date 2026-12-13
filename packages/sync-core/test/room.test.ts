@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemorySnapshotStore } from "../src/memorySnapshots.js";
 import { RoomRegistry } from "../src/registry.js";
 import { FakeClient, MemoryStore, silentLogger } from "./fakes.js";
 
@@ -72,8 +73,10 @@ describe("Room", () => {
     expect(registry.get("w1:a.ts")!.text).not.toContain("HACK");
 
     writer.insert(0, "ok ");
-    // The reader keeps its own dropped edit locally (the UI is read-only), but receives everyone else's.
-    expect(reader.text).toContain("ok const a = 1;");
+    expect(registry.get("w1:a.ts")!.text).toBe("ok const a = 1;\n");
+    // The reader still receives everyone else's edits. (Its own dropped edit stays local;
+    // where it lands relative to "ok " depends on client ids, so only check the removal.)
+    expect(reader.text.replace("HACK ", "")).toBe("ok const a = 1;\n");
   });
 
   it("shares awareness and clears it when a client leaves", async () => {
@@ -122,5 +125,28 @@ describe("Room", () => {
     const stranger = new FakeClient("mallory");
     room.handleMessage(stranger.conn, new Uint8Array([0, 2, 1, 0]));
     expect(room.text).toBe("const a = 1;\n");
+  });
+
+  it("doesn't duplicate text when a client reconnects after the room closed", async () => {
+    registry = new RoomRegistry(store, { saveDelayMs: 100, logger: silentLogger, snapshots: new MemorySnapshotStore() });
+    const a = await connect("alice");
+    a.insert(0, "// edited\n");
+    await registry.leave(registry.get("w1:a.ts")!, a.conn); // network drop: room saves and closes
+
+    // Same client (same Y.Doc) comes back.
+    const room = await registry.join("w1:a.ts", a.conn);
+    a.attach(room);
+    expect(room.text).toBe("// edited\nconst a = 1;\n");
+    expect(a.text).toBe(room.text);
+  });
+
+  it("starts from the file when it changed on disk since the snapshot", async () => {
+    const snapshots = new MemorySnapshotStore();
+    registry = new RoomRegistry(store, { saveDelayMs: 100, logger: silentLogger, snapshots });
+    const a = await connect("alice");
+    await registry.leave(registry.get("w1:a.ts")!, a.conn);
+    store.files.set("w1:a.ts", "changed outside\n");
+    const b = await connect("bob");
+    expect(b.text).toBe("changed outside\n");
   });
 });

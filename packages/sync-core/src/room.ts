@@ -4,7 +4,7 @@ import * as awarenessProtocol from "y-protocols/awareness";
 import * as encoding from "lib0/encoding";
 import * as decoding from "lib0/decoding";
 import { FILE_TEXT_KEY, MessageType } from "@collab/shared";
-import type { Connection, DocStore, Logger } from "./ports.js";
+import type { Connection, DocStore, Logger, SnapshotStore } from "./ports.js";
 
 /** Marks the transaction that loads the initial text, so it isn't saved straight back. */
 const LOAD_ORIGIN = Symbol("load");
@@ -13,6 +13,8 @@ export interface RoomOptions {
   /** Save this long after the last edit (ms). */
   saveDelayMs?: number;
   logger?: Logger;
+  /** Keeps CRDT identity across room restarts; see Snapshot. */
+  snapshots?: SnapshotStore;
 }
 
 /**
@@ -29,6 +31,7 @@ export class Room {
   private readonly conns = new Map<Connection, Set<number>>();
   private readonly saveDelayMs: number;
   private readonly logger: Logger;
+  private readonly snapshots: SnapshotStore | undefined;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private dirty = false;
   private saving: Promise<void> = Promise.resolve();
@@ -41,6 +44,7 @@ export class Room {
   ) {
     this.saveDelayMs = options.saveDelayMs ?? 500;
     this.logger = options.logger ?? console;
+    this.snapshots = options.snapshots;
     this.awareness.setLocalState(null); // the server has no cursor
 
     this.doc.on("update", (update: Uint8Array, origin: unknown) => {
@@ -74,8 +78,13 @@ export class Room {
   /** Creates the room and loads its text. Rejects if the store refuses. */
   static async open(key: string, store: DocStore, options: RoomOptions = {}): Promise<Room> {
     const room = new Room(key, store, options);
-    const text = await store.load(key);
-    room.doc.transact(() => room.doc.getText(FILE_TEXT_KEY).insert(0, text), LOAD_ORIGIN);
+    const [text, snapshot] = await Promise.all([store.load(key), options.snapshots?.get(key) ?? null]);
+    if (snapshot && snapshot.text === text) {
+      Y.applyUpdate(room.doc, snapshot.state, LOAD_ORIGIN);
+    } else {
+      // First open, or the file changed on disk since: start from the file.
+      room.doc.transact(() => room.doc.getText(FILE_TEXT_KEY).insert(0, text), LOAD_ORIGIN);
+    }
     return room;
   }
 
@@ -166,6 +175,12 @@ export class Room {
     if (this.destroyed) return;
     this.destroyed = true;
     await this.flush();
+    if (this.snapshots && !this.dirty) {
+      // Only after a successful save, so the snapshot always matches the file.
+      await this.snapshots
+        .put(this.key, { state: Y.encodeStateAsUpdate(this.doc), text: this.text })
+        .catch((err: unknown) => this.logger.warn(`[${this.key}] snapshot failed`, err));
+    }
     for (const conn of [...this.conns.keys()]) conn.close(code, reason);
     this.conns.clear();
     this.awareness.destroy();
