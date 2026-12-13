@@ -24,6 +24,8 @@ export interface WorkspaceRepository {
   create(input: { name: string; rootPath: string; leaderId: string }): Promise<Workspace>;
   get(workspaceId: string): Promise<Workspace | null>;
   listActive(): Promise<Workspace[]>;
+  /** Workspaces the user is a member of (archived ones included). */
+  listForUser(userId: string): Promise<Workspace[]>;
   listMembers(workspaceId: string): Promise<Member[]>;
   addMember(workspaceId: string, userId: string): Promise<Member>;
   removeMember(workspaceId: string, userId: string, removedBy: string): Promise<void>;
@@ -102,6 +104,10 @@ export class InMemoryWorkspaceRepository implements WorkspaceRepository {
 
   async listActive(): Promise<Workspace[]> {
     return [...this.workspaces.values()].filter((w) => w.archivedAt === null);
+  }
+
+  async listForUser(userId: string): Promise<Workspace[]> {
+    return [...this.workspaces.values()].filter((w) => this.members.get(w.id)?.has(userId));
   }
 
   async listMembers(workspaceId: string): Promise<Member[]> {
