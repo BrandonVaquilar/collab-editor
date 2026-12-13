@@ -23,10 +23,8 @@ secrets/
 credentials.json
 service-account*.json
 .npmrc
-
 # Logs and OS noise
 *.log
 .DS_Store
-
 # Local tool state
-.claude/settings.local.json
+.claude/
