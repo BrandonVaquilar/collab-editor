@@ -30,3 +30,6 @@ service-account*.json
 
 # Local tool state
 .claude/
+
+# Dev workspaces created by the sync server
+.dev-workspaces/

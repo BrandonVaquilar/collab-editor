@@ -13,6 +13,12 @@ importers:
       '@collab/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@collab/sync-core':
+        specifier: workspace:*
+        version: link:../../packages/sync-core
+      '@collab/workspace-core':
+        specifier: workspace:*
+        version: link:../../packages/workspace-core
       lib0:
         specifier: ^0.2.98
         version: 0.2.120
@@ -38,6 +44,9 @@ importers:
       typescript:
         specifier: ^5.6.3
         version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@22.20.7)(vite@6.4.6(@types/node@22.20.7)(tsx@4.23.15))
       y-websocket:
         specifier: ^2.1.0
         version: 2.1.0(yjs@13.6.33)
