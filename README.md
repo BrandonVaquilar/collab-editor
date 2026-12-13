@@ -91,14 +91,7 @@ Run `pnpm secrets:check` to scan every tracked file by hand.
 
 ## Roadmap
 
-1. ✅ Monorepo, editor, Yjs sync through the custom server
-2. ✅ Workspace boundary and membership engine (`workspace-core`)
-3. CodeMirror 6 editor over real folders: one Y.Doc per file, file tree, rooms gated by workspace membership
-4. Accounts and auth, Postgres persistence and snapshots
-5. Offline editing and reconnect UX
-6. Comments and version history
-7. Terminals and AI agents in per-workspace OS sandboxes, Redis fan-out, deployment
-8. Multi-client end-to-end tests, load tests, observability
+The v1 finish line, with a check for each step, is in [docs/ROADMAP.md](docs/ROADMAP.md). Ideas raised along the way are logged in [docs/RECOMMENDATIONS.md](docs/RECOMMENDATIONS.md).
 
 ## Known limits (current)
 
