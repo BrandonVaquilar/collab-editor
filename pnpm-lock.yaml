@@ -103,6 +103,31 @@ importers:
         specifier: ^5.6.3
         version: 5.9.3
 
+  packages/sync-core:
+    dependencies:
+      '@collab/shared':
+        specifier: workspace:^
+        version: link:../shared
+      lib0:
+        specifier: ^0.2.98
+        version: 0.2.120
+      y-protocols:
+        specifier: ^1.0.6
+        version: 1.0.7(yjs@13.6.33)
+      yjs:
+        specifier: ^13.6.20
+        version: 13.6.33
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@22.20.7)(vite@6.4.6(@types/node@22.20.7)(tsx@4.23.15))
+
   packages/workspace-core:
     devDependencies:
       '@types/node':
