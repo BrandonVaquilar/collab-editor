@@ -4,6 +4,7 @@ dist/
 coverage/
 *.tsbuildinfo
 
+
 # Environment and secrets: never commit. Only *.env.example templates are allowed.
 .env
 .env.*
@@ -23,8 +24,10 @@ secrets/
 credentials.json
 service-account*.json
 .npmrc
+
 # Logs and OS noise
 *.log
 .DS_Store
+
 # Local tool state
 .claude/
