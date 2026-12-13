@@ -4,7 +4,6 @@ dist/
 coverage/
 *.tsbuildinfo
 
-
 # Environment and secrets: never commit. Only *.env.example templates are allowed.
 .env
 .env.*
