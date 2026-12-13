@@ -8,7 +8,7 @@ v1 is done when every row below is ✅. Each row has a check that proves it, so 
 | --- | --- | --- | --- |
 | 1 | Real-time sync baseline | Two headless clients converge on concurrent edits (`pnpm smoke`) | ✅ |
 | 2 | Workspace boundary + membership engine | 167 attack and policy tests pass (`packages/workspace-core`) | ✅ |
-| 3 | Code editor over real folders | CodeMirror 6 with a file tree; one Y.Doc per file (room `workspaceId:path`); files load from and save to disk through `WorkspaceFs`; joins gated by `authorize` | ⬜ |
+| 3 | Code editor over real folders | CodeMirror 6 with a file tree; one Y.Doc per file (room `workspaceId:path`); files load from and save to disk through `WorkspaceFs`; joins gated by `authorize`; Playwright two-browser test passes | ✅ |
 | 4 | Accounts and persistence | Sign-up/sign-in with hashed passwords and HTTP-only sessions; workspaces, members and document updates survive a server restart (SQLite) | ⬜ |
 | 5 | Workspace UI | Dashboard to create a workspace (existing or new folder), invite/remove members, transfer leadership, archive; live presence and named cursors | ⬜ |
 | 6 | Offline and history | Edits made offline sync on reconnect (IndexedDB); per-file version history with restore | ⬜ |
